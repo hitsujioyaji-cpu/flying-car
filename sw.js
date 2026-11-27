@@ -1,8 +1,8 @@
 // Caches the app shell so the installed app opens instantly.
 // The video streams from the network (browsers request it in ranges),
 // and is kept in a separate cache after a full download for offline use.
-const SHELL = 'neon-coast-shell-v1';
-const MEDIA = 'neon-coast-media-v1';
+const SHELL = 'neon-coast-shell-v2';
+const MEDIA = 'neon-coast-media-v2';
 const SHELL_FILES = [
   './',
   'index.html',
@@ -27,7 +27,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.open(MEDIA).then(async (c) => {
       if (!(await c.match('flying-car.mp4'))) {
-        try { await c.add('flying-car.mp4'); } catch (_) {}
+        try { await c.add(new Request('flying-car.mp4', { cache: 'reload' })); } catch (_) {}
       }
     })
   );
