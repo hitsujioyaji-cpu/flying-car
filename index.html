@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Neon Coast Flyer</title>
+  <meta name="description" content="A blocky 80s car lifts off from a neon beach road and flies into the sunset. Made in Blender.">
+  <meta name="theme-color" content="#120818">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Neon Coast">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>
+    :root {
+      --bg: #120818;
+      --ink: #f6e9ff;
+      --muted: #b79cc9;
+      --pink: #ff3fa4;
+      --cyan: #3fe6ff;
+      --sun-top: #ffd25a;
+      --sun-bottom: #ff4f7b;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background:
+        radial-gradient(120% 60% at 50% 100%, #3a0f1d 0%, transparent 60%),
+        linear-gradient(#05040d, var(--bg));
+      color: var(--ink);
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      display: flex; flex-direction: column; align-items: center;
+      min-height: 100vh;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    }
+    header { text-align: center; margin: 8px 0 16px; }
+    h1 {
+      margin: 0; font-size: clamp(1.6rem, 5vw, 3rem); letter-spacing: .08em; text-transform: uppercase;
+      background: linear-gradient(var(--sun-top), var(--sun-bottom));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 12px rgba(255, 63, 164, .45));
+    }
+    .sub { margin: 6px 0 0; color: var(--muted); font-size: .95rem; }
+    .frame {
+      width: min(100%, 1100px); aspect-ratio: 16 / 9; position: relative;
+      border-radius: 14px; overflow: hidden;
+      box-shadow: 0 0 0 2px rgba(63, 230, 255, .5), 0 0 40px rgba(255, 63, 164, .35);
+      background: #000;
+    }
+    video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
+    .controls { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 18px 0 8px; }
+    button {
+      font: inherit; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+      color: var(--ink); background: transparent; cursor: pointer;
+      border: 2px solid var(--cyan); border-radius: 999px; padding: 10px 22px;
+      box-shadow: 0 0 14px rgba(63, 230, 255, .35), inset 0 0 10px rgba(63, 230, 255, .2);
+    }
+    button.pink { border-color: var(--pink); box-shadow: 0 0 14px rgba(255, 63, 164, .4), inset 0 0 10px rgba(255, 63, 164, .2); }
+    button:hover, button:focus-visible { background: rgba(255, 255, 255, .06); outline: none; }
+    .hint { color: var(--muted); font-size: .85rem; text-align: center; max-width: 560px; line-height: 1.45; }
+    .hint[hidden] { display: none; }
+    footer { margin-top: auto; padding-top: 20px; color: var(--muted); font-size: .8rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Neon Coast Flyer</h1>
+    <p class="sub">Doors close. Wheels fold. Into the sunset.</p>
+  </header>
+
+  <div class="frame">
+    <video id="film" src="flying-car.mp4" playsinline controls preload="auto"></video>
+  </div>
+
+  <div class="controls">
+    <button id="play" class="pink">Play</button>
+    <button id="replay">Replay</button>
+    <button id="loop" aria-pressed="false">Loop: off</button>
+    <button id="install" hidden>Install app</button>
+  </div>
+
+  <p class="hint" id="mac-hint" hidden>
+    To install on a Mac: in <b>Safari</b>, choose <b>File → Add to Dock</b>.
+    In <b>Chrome</b>, click the install icon at the right end of the address bar.
+  </p>
+
+  <footer>Made in Blender · blocky low-poly scene</footer>
+
+  <script>
+    const film = document.getElementById('film');
+    const playBtn = document.getElementById('play');
+    const loopBtn = document.getElementById('loop');
+
+    playBtn.addEventListener('click', () => film.paused ? film.play() : film.pause());
+    film.addEventListener('play', () => playBtn.textContent = 'Pause');
+    film.addEventListener('pause', () => playBtn.textContent = 'Play');
+    film.addEventListener('ended', () => playBtn.textContent = 'Play');
+    document.getElementById('replay').addEventListener('click', () => { film.currentTime = 0; film.play(); });
+    loopBtn.addEventListener('click', () => {
+      film.loop = !film.loop;
+      loopBtn.textContent = 'Loop: ' + (film.loop ? 'on' : 'off');
+      loopBtn.setAttribute('aria-pressed', String(film.loop));
+    });
+
+    // Install support: Chrome/Edge fire beforeinstallprompt; Safari uses File → Add to Dock.
+    let deferred = null;
+    const installBtn = document.getElementById('install');
+    const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault(); deferred = e; installBtn.hidden = false;
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferred) return;
+      deferred.prompt(); await deferred.userChoice; deferred = null; installBtn.hidden = true;
+    });
+    if (!standalone && /Macintosh/.test(navigator.userAgent)) {
+      document.getElementById('mac-hint').hidden = false;
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>
