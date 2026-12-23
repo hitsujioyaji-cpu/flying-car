@@ -17,10 +17,11 @@ self.addEventListener('install', (e) => {
   self.skipWaiting();
 });
 
+// Other apps live on the same address, so only delete this app's own old copies.
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => ![SHELL, MEDIA].includes(k)).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith('neon-coast-') && ![SHELL, MEDIA].includes(k)).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
   // fetch the whole video once in the background so it can play offline later
